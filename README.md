@@ -70,9 +70,11 @@ Corpus and pipeline details: [`docs/DATASET.md`](docs/DATASET.md)
 
 ## Evaluation
 
-Highest-scoring checkpoint (gpt-oss-120b): **mean 4.67/5** across 33 cases — correctness 4.64, grounding 4.58, conciseness 4.79, tone 4.67.
+Reference run (rebaseline, 2026-07-30): **mean 4.46/5** across all 36 automated-eligible cases, scored by GPT-4.1 on four dimensions: correctness 4.33, tone 4.64, grounding 4.19, conciseness 4.67. It is the only checkpoint that can be reproduced from what is written down. Its results file, [`eval/results/run_20260730_191842.json`](eval/results/run_20260730_191842.json), records the configuration that produced it (commit, namespaces, reranker, retrieval settings, models).
 
-Read those numbers with care. The eval set grew after this run, so they are not directly comparable to the later checkpoints scored against a larger pool; and no committed results file or recorded retrieval config backs them, which makes the run itself unreproducible.
+Two limits apply. The run queried only the `corpus` namespace, while production queries `corpus` and `live` together, so it scores a fixed benchmark rather than exactly what the live app serves. And the 3 vague-reference multi-turn cases are the hardest in the set: on the 33 case types earlier checkpoints used, the same run scores a mean of 4.58.
+
+An earlier checkpoint (gpt-oss-120b) scored a mean of 4.67 on 33 cases. No committed results file or recorded retrieval config backs it, and the eval set has grown since, so it is history rather than a benchmark and should not be compared directly with the run above.
 
 Full results, per-checkpoint breakdown, and what backs each row: [`docs/EVALUATION.md`](docs/EVALUATION.md)
 
