@@ -4,9 +4,10 @@ interface HeroProps {
   suggestions: string[];
   onPick: (q: string) => void;
   onOpenPrivacy: () => void;
+  ingestEnabled: boolean;
 }
 
-export function Hero({ suggestions, onPick, onOpenPrivacy }: HeroProps) {
+export function Hero({ suggestions, onPick, onOpenPrivacy, ingestEnabled }: HeroProps) {
   return (
     <div className="animate-fadeUp pt-8">
       <div className="flex items-center gap-[11px]">
@@ -26,16 +27,20 @@ export function Hero({ suggestions, onPick, onOpenPrivacy }: HeroProps) {
       >
         How your questions are handled
       </button>
-      <p className="mb-3.5 text-[15px] leading-[1.65] text-mut-300">
+      <p
+        className={`${ingestEnabled ? "mb-3.5" : "mb-7"} text-[15px] leading-[1.65] text-mut-300`}
+      >
         Ask questions about science and ideas from{" "}
         <b className="font-semibold text-mut-100">50 curated YouTube videos</b> — Veritasium,
         Kurzgesagt, 3Blue1Brown, PBS Space Time, and more. Answers are grounded in the actual
         transcripts, with source timestamps so you can jump straight to the moment.
       </p>
-      <p className="mb-7 text-[14px] leading-[1.6] text-mut-500">
-        You can also paste any YouTube URL into the chat to index a video that isn't in the
-        library yet.
-      </p>
+      {ingestEnabled && (
+        <p className="mb-7 text-[14px] leading-[1.6] text-mut-500">
+          You can also paste any YouTube URL into the chat to index a video that isn't in the
+          library yet.
+        </p>
+      )}
 
       <div className="mb-[11px] text-[11px] font-semibold tracking-[0.12em] text-mut-700">
         TRY ASKING

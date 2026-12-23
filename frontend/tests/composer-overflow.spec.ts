@@ -27,6 +27,8 @@ test.beforeEach(async ({ page }) => {
       body: JSON.stringify(CATALOG_FIXTURE),
     })
   );
+  // On, so the row also holds the + button: the tightest layout.
+  await page.route("/api/config", (route) => route.fulfill({ json: { ingest_enabled: true } }));
 });
 
 function measure(page: Page): Promise<Metrics> {

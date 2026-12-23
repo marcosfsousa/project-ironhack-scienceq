@@ -155,6 +155,14 @@ IDENTITY_RESPONSE = (
     "What would you like to know about the videos?"
 )
 
+# ── Adding videos paused ───────────────────────────────────────────────────────
+
+# Served by the ingest node and POST /api/ingest while INGEST_ENABLED is off.
+INGEST_PAUSED_RESPONSE = (
+    "Adding videos is paused at the moment, but you can still ask me "
+    "questions about the videos in the library."
+)
+
 # ── Query-rewrite system prompt ────────────────────────────────────────────────
 
 REWRITE_SYSTEM = (

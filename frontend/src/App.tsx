@@ -3,6 +3,7 @@ import type { Accent, CatalogVideo, IngestStatus, SidebarDensity } from "@/types
 import { useChat } from "@/hooks/useChat";
 import { useIngest } from "@/hooks/useIngest";
 import { useCatalog } from "@/hooks/useCatalog";
+import { useIngestEnabled } from "@/hooks/useIngestEnabled";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { Sidebar } from "@/components/Sidebar";
 import { ChatView } from "@/components/ChatView";
@@ -44,6 +45,7 @@ export default function App() {
   }, []);
 
   const ingest = useIngest(onIngestComplete);
+  const ingestEnabled = useIngestEnabled();
   const catalog = useCatalog(extra);
 
   const handleIngest = (url: string) => {
@@ -90,6 +92,7 @@ export default function App() {
         onAccentChange={setAccent}
         onSend={chat.send}
         onIngest={handleIngest}
+        ingestEnabled={ingestEnabled}
         isMobile={isMobile}
         onToggleSidebar={() => setSidebarOpen((o) => !o)}
       />

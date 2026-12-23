@@ -69,7 +69,7 @@ steps:
       - --platform=managed
       - --allow-unauthenticated
       - --project=scienceq-prod
-      - --update-env-vars=LANGCHAIN_TRACING_V2=false,LANGSMITH_TRACING=false
+      - --update-env-vars=LANGCHAIN_TRACING_V2=false,LANGSMITH_TRACING=false,INGEST_ENABLED=false
       # The residential proxy was removed in issue #16. IPROYAL_PROXY_URL was
       # bound to the service out-of-band (it was never in this file) as a
       # Secret Manager reference, and because the env-var flags MERGE, it would

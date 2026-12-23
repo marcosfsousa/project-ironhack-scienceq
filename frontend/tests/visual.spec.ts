@@ -26,6 +26,8 @@ test.beforeEach(async ({ page }) => {
   await page.route("/api/catalog", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(CATALOG_FIXTURE) })
   );
+  // Off is the deployed state, so it is what the baselines show.
+  await page.route("/api/config", (route) => route.fulfill({ json: { ingest_enabled: false } }));
   await page.route("/api/chat/stream", (route) =>
     route.fulfill({ status: 200, contentType: "text/event-stream", body: SSE_FIXTURE })
   );
@@ -140,6 +142,7 @@ test(
 );
 
 test("ingest panel", async ({ page }, testInfo) => {
+  await page.route("/api/config", (route) => route.fulfill({ json: { ingest_enabled: true } }));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.click('[aria-label="Index a YouTube video"]');

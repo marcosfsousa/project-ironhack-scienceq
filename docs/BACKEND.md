@@ -14,7 +14,8 @@ The FastAPI service is deployed on Google Cloud Run:
 | `/api/chat` | POST | RAG chat — blocking, returns answer, sources, intent |
 | `/api/chat/stream` | POST | RAG chat — SSE streaming, tokens + `[SOURCES]` + `[DONE]` |
 | `/api/catalog` | GET | Full video catalog (corpus + live-ingested) |
-| `/api/ingest` | POST | Submit a YouTube URL for live ingestion → `job_id` |
+| `/api/config` | GET | Server-side settings the frontend reads → `{"ingest_enabled": false}` |
+| `/api/ingest` | POST | Submit a YouTube URL for live ingestion → `job_id`; 503 while adding videos is paused |
 | `/api/ingest/{job_id}` | GET | Poll ingest job status |
 | `/docs` | GET | Swagger UI |
 
@@ -78,7 +79,11 @@ gcloud run jobs replace cloudrun-pipeline-job.yaml \
 
 ## Live URL Ingestion
 
-Paste any YouTube URL and ScienceQ ingests it on the fly — transcript extracted, chunked, embedded, and indexed into Pinecone's `live` namespace alongside the corpus.
+**Adding videos is currently paused.** `INGEST_ENABLED` controls it, and only `true` (case-insensitive) turns it on. While it is off, `POST /api/ingest` returns 503, a YouTube link in chat gets a short paused reply, and nothing is fetched, embedded or written to Pinecone. Videos already in the library are unaffected.
+
+To switch it on in production, set `INGEST_ENABLED=true` in `cloudbuild-api.yaml` and merge. Locally, set it in `.env` and restart the API. The frontend reads the setting from `GET /api/config`, so it needs no change.
+
+When it is on, this is how it works. Paste any YouTube URL and ScienceQ ingests it on the fly — transcript extracted, chunked, embedded, and indexed into Pinecone's `live` namespace alongside the corpus.
 
 Transcript requests are made directly, using only access methods YouTube permits — the residential proxy that previously worked around datacenter IP restrictions was removed in issue #16. Verified from a proxy-free Cloud Run revision on 25 July 2026: a previously unseen video ingested end-to-end (20 chunks, `already_indexed: false`), so YouTube now serves transcript requests from GCP datacenter IPs and the proxy came out with no feature impact. To avoid HTTP timeouts on what is a 60–90 second operation, the API uses an async fire-and-poll pattern:
 

@@ -16,7 +16,8 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from fastapi.responses import StreamingResponse
 from starlette.requests import Request
 
-from live_ingest import ingest_url
+from live_ingest import ingest_enabled, ingest_url
+from prompts import INGEST_PAUSED_RESPONSE
 
 from .limiter import limiter
 
@@ -25,6 +26,7 @@ from .schemas import (
     ChatRequest,
     ChatResponse,
     ChatStreamRequest,
+    ConfigResponse,
     IngestJobCreated,
     IngestRequest,
     IngestStatusResponse,
@@ -111,6 +113,12 @@ def catalog() -> list[dict]:
     return get_catalog()
 
 
+@router.get("/api/config", response_model=ConfigResponse)
+def config() -> ConfigResponse:
+    """Report the server-side settings the frontend adapts to."""
+    return ConfigResponse(ingest_enabled=ingest_enabled())
+
+
 @router.post("/api/ingest", status_code=202, response_model=IngestJobCreated)
 @limiter.limit("3/hour")
 def ingest(request: Request, body: IngestRequest, background_tasks: BackgroundTasks) -> IngestJobCreated:
@@ -119,7 +127,10 @@ def ingest(request: Request, body: IngestRequest, background_tasks: BackgroundTa
 
     Returns immediately with a job_id. Poll GET /api/ingest/{job_id} for status.
     Rate-limited to 3 requests per IP per hour to prevent index abuse.
+    Returns 503 while adding videos is off (INGEST_ENABLED).
     """
+    if not ingest_enabled():
+        raise HTTPException(status_code=503, detail=INGEST_PAUSED_RESPONSE)
     job_id = uuid.uuid4().hex[:8]
     _jobs[job_id] = {"status": "pending"}
     background_tasks.add_task(_run_ingest, job_id, body.url)

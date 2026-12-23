@@ -6,6 +6,12 @@ from agent.agent import ingest_node, AgentState
 from pipeline.live_ingest import IngestResult
 
 
+@pytest.fixture(autouse=True)
+def _ingest_on(monkeypatch):
+    # Off by default; the paused path is covered in tests/test_ingest_setting.py.
+    monkeypatch.setenv("INGEST_ENABLED", "true")
+
+
 # ── Helpers ────────────────────────────────────────────────────────────────────
 
 def make_state(question: str) -> AgentState:

@@ -5,18 +5,19 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 interface ComposerProps {
   onSend: (text: string) => void;
   onIngest: (url: string) => void;
+  ingestEnabled: boolean;
   onOpenPrivacy: () => void;
   isMobile: boolean;
 }
 
-export function Composer({ onSend, onIngest, onOpenPrivacy, isMobile }: ComposerProps) {
+export function Composer({ onSend, onIngest, ingestEnabled, onOpenPrivacy, isMobile }: ComposerProps) {
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
 
   const submit = () => {
     const v = value.trim();
     if (!v) return;
-    if (isYouTubeUrl(v)) onIngest(v);
+    if (ingestEnabled && isYouTubeUrl(v)) onIngest(v);
     else onSend(v);
     setValue("");
     if (ref.current) ref.current.style.height = "auto";
@@ -34,7 +35,7 @@ export function Composer({ onSend, onIngest, onOpenPrivacy, isMobile }: Composer
 
   const btnSize = isMobile ? "h-11 w-11" : "h-[34px] w-[34px]";
   const btnRadius = isMobile ? "rounded-[12px]" : "rounded-[10px]";
-  const placeholder = isMobile
+  const placeholder = isMobile || !ingestEnabled
     ? "Ask about the videos…"
     : isNarrow
     ? "Ask about the videos or add a URL…"
@@ -51,14 +52,16 @@ export function Composer({ onSend, onIngest, onOpenPrivacy, isMobile }: Composer
     >
       <div className="mx-auto max-w-[760px]">
         <div className="flex items-end gap-2.5 rounded-[15px] border border-line-strong bg-ink-panel py-2 pl-3.5 pr-2">
-          <button
-            onClick={() => onIngest("")}
-            aria-label="Index a YouTube video"
-            title="Index a YouTube video"
-            className={`${btnSize} ${btnRadius} flex shrink-0 cursor-pointer items-center justify-center border border-line bg-ink-chip text-[17px] leading-none text-mut-400 hover:bg-[#222a33] hover:text-accent`}
-          >
-            +
-          </button>
+          {ingestEnabled && (
+            <button
+              onClick={() => onIngest("")}
+              aria-label="Index a YouTube video"
+              title="Index a YouTube video"
+              className={`${btnSize} ${btnRadius} flex shrink-0 cursor-pointer items-center justify-center border border-line bg-ink-chip text-[17px] leading-none text-mut-400 hover:bg-[#222a33] hover:text-accent`}
+            >
+              +
+            </button>
+          )}
           <textarea
             ref={ref}
             rows={1}

@@ -87,6 +87,10 @@ class ChatStreamRequest(BaseModel):
     history: list[Turn] = Field(default_factory=list)
 
 
+class ConfigResponse(BaseModel):
+    ingest_enabled: bool
+
+
 class IngestRequest(BaseModel):
     url: str
 
