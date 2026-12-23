@@ -72,6 +72,16 @@ from cleaner import clean_text, is_sponsor_segment          # noqa: E402
 from chunker import chunk_segments                          # noqa: E402
 from embedder import COHERE_MODEL, _embed as _cohere_embed  # noqa: E402
 
+# ── Setting ───────────────────────────────────────────────────────────────────
+
+def ingest_enabled() -> bool:
+    """
+    True only when INGEST_ENABLED is "true" (any case). Gates adding videos in
+    the app: POST /api/ingest and the chat ingest node. The CLI ignores it.
+    """
+    return os.getenv("INGEST_ENABLED", "false").lower() == "true"
+
+
 # ── Constants ──────────────────────────────────────────────────────────────────
 CHUNK_WINDOW_SECONDS = 60
 

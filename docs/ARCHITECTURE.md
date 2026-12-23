@@ -2,7 +2,7 @@
 
 ## Overview
 
-ScienceQ is a retrieval-augmented generation (RAG) system that answers questions grounded in YouTube video transcripts. It combines a curated offline corpus with on-the-fly live URL ingestion. The primary interface is a React SPA served by a Cloud Run nginx container, backed by a FastAPI service on a separate Cloud Run instance. It is the only frontend — the original Streamlit UI was sunset in issue #13.
+ScienceQ is a retrieval-augmented generation (RAG) system that answers questions grounded in YouTube video transcripts. It combines a curated offline corpus with on-the-fly live URL ingestion, which is currently paused (see [Live Ingest Pipeline](#live-ingest-pipeline-pipelinelive_ingestpy)). The primary interface is a React SPA served by a Cloud Run nginx container, backed by a FastAPI service on a separate Cloud Run instance. It is the only frontend — the original Streamlit UI was sunset in issue #13.
 
 ---
 
@@ -78,6 +78,7 @@ The Cloud Run API service (`scienceq-api`) is the stateless seam between the Rea
 
 - **`POST /api/chat/stream`** — builds a fresh agent per request, replays client-supplied history into `ConversationMemory`, then streams tokens via `StreamingResponse(media_type="text/event-stream")`. Multi-line tokens are encoded as multiple consecutive `data:` lines within one SSE event; `[SOURCES]` and `[DONE]` frames close the stream
 - **`GET /api/catalog`** — merges corpus metadata from GCS (`gs://scienceq-data/metadata.json`) with live videos fetched from Pinecone's `live` namespace via `list()` + `fetch()` on `*_000` chunk IDs, deduplicates by `video_id`, and returns the combined list
+- **`GET /api/config`** — reports whether adding videos is on (`ingest_enabled`)
 - **`POST /api/ingest` / `GET /api/ingest/:job_id`** — fire-and-poll pattern for live ingestion (see Phase 3)
 - **CORS** locked to the exact `scienceq-web` Cloud Run URL + `http://localhost:5173` for local dev
 
@@ -142,6 +143,8 @@ Three prompt components:
 
 ### Live Ingest Pipeline (`pipeline/live_ingest.py`)
 
+**Currently paused in the app.** `INGEST_ENABLED` gates both entry points, `POST /api/ingest` and the agent's ingest node; only `true` turns them on. To switch it back on, set `INGEST_ENABLED=true` in `cloudbuild-api.yaml` and merge.
+
 End-to-end pipeline triggered when the user pastes a YouTube URL:
 
 1. Fetch video metadata — title and channel via the YouTube oEmbed API, duration via `yt-dlp`
@@ -153,7 +156,7 @@ End-to-end pipeline triggered when the user pastes a YouTube URL:
 7. Embed with Cohere `embed-multilingual-v3.0` (`search_document` input_type)
 8. Upsert to Pinecone `live` namespace with `language` stored in vector metadata
 
-Note: metadata resolution is a three-tier chain (`live_ingest.py:451-460`), and the first two tiers both run on the normal path. oEmbed is primary for title and channel — no auth, ~80ms — but it does not return duration, so a `yt-dlp --dump-json` subprocess runs afterwards to fill that field. Because `_fetch_metadata_oembed` hardcodes `duration: 0`, that top-up call fires on *every ingest that reaches the metadata step*, not just on oEmbed failure. A duplicate URL is the exception: the cross-namespace check returns `success=True` before any metadata fetch, so a re-submitted video costs no network calls at all. yt-dlp is also the whole-record fallback if oEmbed fails, and LLM inference from the transcript is the last resort if both fail. `yt-dlp` therefore ships in the API image (`requirements.txt`, `Dockerfile`) and is not a dev-only dependency. The corpus pipeline uses neither — titles and channels there are manually curated in `metadata.json`.
+Note: metadata resolution is a three-tier chain (`live_ingest.py:461-470`), and the first two tiers both run on the normal path. oEmbed is primary for title and channel — no auth, ~80ms — but it does not return duration, so a `yt-dlp --dump-json` subprocess runs afterwards to fill that field. Because `_fetch_metadata_oembed` hardcodes `duration: 0`, that top-up call fires on *every ingest that reaches the metadata step*, not just on oEmbed failure. A duplicate URL is the exception: the cross-namespace check returns `success=True` before any metadata fetch, so a re-submitted video costs no network calls at all. yt-dlp is also the whole-record fallback if oEmbed fails, and LLM inference from the transcript is the last resort if both fail. `yt-dlp` therefore ships in the API image (`requirements.txt`, `Dockerfile`) and is not a dev-only dependency. The corpus pipeline uses neither — titles and channels there are manually curated in `metadata.json`.
 
 Includes cross-namespace duplicate detection — checks both `corpus` and `live` before indexing to avoid re-indexing videos already in the corpus.
 
@@ -220,6 +223,7 @@ A unit test suite covers all pure pipeline and agent logic with no live API call
 | `tests/test_chunker.py` | Chunk boundary conditions |
 | `tests/test_live_ingest.py` | Duplicate detection, the live-ingest `parse_video_id`, ingest results |
 | `tests/test_ingest_node.py` | The agent's ingest node, including error masking |
+| `tests/test_ingest_setting.py` | `INGEST_ENABLED` on and off across the API and both chat paths, and `corpus` results when `live` is empty or unreadable |
 | `tests/test_generation_provenance.py` | Generation-provenance metadata on both response paths (issue #18) |
 | `tests/test_source_excerpts.py` | Quotation-scale source excerpts on both response paths (issue #16) |
 | `tests/test_identity_intent.py` | Identity-question matching, router ordering against metadata, the identity node and its provenance (issue #15) |

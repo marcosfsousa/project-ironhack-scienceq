@@ -10,7 +10,7 @@ The production frontend is a React 18 + Vite + TypeScript SPA deployed as a sepa
 
 - Token-by-token SSE streaming with a blinking cursor during generation
 - Corpus browser sidebar — videos grouped by topic, live-ingested videos shown with a LIVE badge
-- Ingest panel — click `+` or paste a YouTube URL in the composer; a slide-over panel shows live step progress and confirms chunk count on completion
+- Ingest panel (hidden while adding videos is paused, which is the current state; `useIngestEnabled` reads `GET /api/config`, and [`BACKEND.md`](BACKEND.md#live-url-ingestion) says how to switch it on) — click `+` or paste a YouTube URL in the composer; a slide-over panel shows live step progress and confirms chunk count on completion
 - Source pills and inline video embed — clickable timestamp links open the YouTube video at the right second; the top source embeds directly below the answer
 - Metadata queries return a grouped, topic-filtered list that matches the sidebar count (corpus + live namespace)
 - Keyboard and screen-reader accessible — `aria-expanded`, `aria-controls`, roving `tabIndex` on accent selector, `aria-label` on icon-only buttons

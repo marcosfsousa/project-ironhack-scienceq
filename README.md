@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/marcosfsousa/project-ironhack-scienceq/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosfsousa/project-ironhack-scienceq/actions/workflows/ci.yml)
 
-A RAG-based chatbot that answers questions grounded in YouTube science video transcripts. Ask anything about the pre-built corpus of science videos (English, Spanish, German, French, and Portuguese), or paste any YouTube URL to ingest and query it on the fly.
+A RAG-based chatbot that answers questions grounded in YouTube science video transcripts. Ask anything about the pre-built corpus of science videos (English, Spanish, German, French, and Portuguese). Adding videos by pasting a YouTube URL is built in but currently paused.
 
 Built as the final project for the [Ironhack](https://www.ironhack.com) AI Engineering course.
 
@@ -21,7 +21,7 @@ Built as the final project for the [Ironhack](https://www.ironhack.com) AI Engin
 ## What it does
 
 - Answers factual questions from a corpus of 50 science explainer videos in 5 languages (English, Spanish, German, French, Portuguese) — Veritasium, Kurzgesagt, 3Blue1Brown, PBS Space Time, Big Think, CuriosaMente, Terra X Lesch, Science Étonnante, Ciência Todo Dia, and more
-- Pastes a YouTube URL → ingests it in real time → answers questions about it
+- Pastes a YouTube URL → ingests it in real time → answers questions about it (currently paused; see [how to switch it on](docs/BACKEND.md#live-url-ingestion))
 - Streams answers token by token with clickable source timestamp pills
 - Maintains 5-turn conversation memory with query rewriting for follow-up questions
 - Stays grounded: if no relevant chunks are found above the confidence threshold, it says so rather than hallucinating
@@ -162,7 +162,7 @@ SCORE_THRESHOLD=0.25
 
 - Retrieval quality depends on transcript verbosity — visually-heavy videos without verbal explanation retrieve poorly
 - Multi-turn pronoun resolution occasionally drifts on short follow-ups
-- Live URL ingestion requires a video with available captions (auto-generated accepted). Transcript requests are made directly, using only access methods YouTube permits; the residential proxy that previously worked around datacenter IP restrictions was removed in issue #16.
+- Adding videos is currently paused. When switched on, live URL ingestion requires a video with available captions (auto-generated accepted). Transcript requests are made directly, using only access methods YouTube permits; the residential proxy that previously worked around datacenter IP restrictions was removed in issue #16.
 
 ## Next steps
 

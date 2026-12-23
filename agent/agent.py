@@ -66,10 +66,10 @@ for p in [str(_PIPELINE_DIR), str(_AGENT_DIR)]:
 
 # ── Local imports ──────────────────────────────────────────────────────────────
 from rag_chain import answer, stream_answer, chunks_for_display, RAGResponse, GROQ_MODEL  # noqa: E402
-from prompts import IDENTITY_RESPONSE                     # noqa: E402
+from prompts import IDENTITY_RESPONSE, INGEST_PAUSED_RESPONSE  # noqa: E402
 from memory import ConversationMemory                      # noqa: E402
 from tools import get_tools                                # noqa: E402
-from live_ingest import ingest_url, IngestResult           # noqa: E402
+from live_ingest import ingest_enabled, ingest_url, IngestResult  # noqa: E402
 
 # ── LangGraph / LangChain ──────────────────────────────────────────────────────
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -110,6 +110,12 @@ METADATA_INTENT_KEYWORDS = [
 # Matches any YouTube URL pattern
 _YT_URL_PATTERN = re.compile(
     r"(https?://)?(www\.)?(youtube\.com/watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}"
+)
+
+# Used instead while adding videos is off, so every common link shape gets the
+# paused reply rather than a RAG answer. Matches everything the pattern above does.
+_YT_URL_PATTERN_PAUSED = re.compile(
+    r"(youtube\.com/(watch\?([^\s?]*&)?v=|shorts/|embed/|live/)|youtu\.be/)[A-Za-z0-9_-]{11}"
 )
 
 # ── Identity disclosure patterns (issue #15) ───────────────────────────────────
@@ -191,7 +197,8 @@ def _classify(question: str) -> str:
     """
     q = question.lower().strip()
 
-    if _YT_URL_PATTERN.search(question):
+    url_pattern = _YT_URL_PATTERN if ingest_enabled() else _YT_URL_PATTERN_PAUSED
+    if url_pattern.search(question):
         return "ingest"
     if _is_identity_question(q):
         return "identity"
@@ -296,7 +303,11 @@ def ingest_node(state: AgentState) -> AgentState:
     """
     Extract the YouTube URL from the user's message, run live_ingest.ingest_url(),
     and return a natural-language status message as the answer.
+    While adding videos is off, return the static paused reply instead.
     """
+    if not ingest_enabled():
+        return {**state, "answer": INGEST_PAUSED_RESPONSE, "rag_response": None}
+
     raw_message = state["question"]
 
     # Pull the URL out of the message (user may write "analyse this: <url>")

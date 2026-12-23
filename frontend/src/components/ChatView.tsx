@@ -20,6 +20,7 @@ interface ChatViewProps {
   onAccentChange: (a: Accent) => void;
   onSend: (text: string) => void;
   onIngest: (url: string) => void;
+  ingestEnabled: boolean;
   isMobile: boolean;
   onToggleSidebar: () => void;
 }
@@ -31,6 +32,7 @@ export function ChatView({
   onAccentChange,
   onSend,
   onIngest,
+  ingestEnabled,
   isMobile,
   onToggleSidebar,
 }: ChatViewProps) {
@@ -108,7 +110,12 @@ export function ChatView({
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
         <div className={`mx-auto max-w-[760px] pb-10 pt-[26px] ${isMobile ? "px-4" : "px-6"}`}>
           {messages.length === 0 ? (
-            <Hero suggestions={suggestions} onPick={onSend} onOpenPrivacy={openPrivacy} />
+            <Hero
+              suggestions={suggestions}
+              onPick={onSend}
+              onOpenPrivacy={openPrivacy}
+              ingestEnabled={ingestEnabled}
+            />
           ) : (
             messages.map((m) => <ChatMessage key={m.id} message={m} />)
           )}
@@ -118,6 +125,7 @@ export function ChatView({
       <Composer
         onSend={onSend}
         onIngest={onIngest}
+        ingestEnabled={ingestEnabled}
         onOpenPrivacy={openPrivacy}
         isMobile={isMobile}
       />
