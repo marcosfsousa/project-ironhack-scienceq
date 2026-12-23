@@ -115,7 +115,7 @@ _YT_URL_PATTERN = re.compile(
 # Used instead while adding videos is off, so every common link shape gets the
 # paused reply rather than a RAG answer. Matches everything the pattern above does.
 _YT_URL_PATTERN_PAUSED = re.compile(
-    r"(youtube\.com/(watch\?(\S*&)?v=|shorts/|embed/|live/)|youtu\.be/)[A-Za-z0-9_-]{11}"
+    r"(youtube\.com/(watch\?([^\s?]*&)?v=|shorts/|embed/|live/)|youtu\.be/)[A-Za-z0-9_-]{11}"
 )
 
 # ── Identity disclosure patterns (issue #15) ───────────────────────────────────

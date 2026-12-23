@@ -13,6 +13,7 @@ Requests go through the real ASGI app. They are driven by hand rather than with
 
 import asyncio
 import json
+import time
 from types import SimpleNamespace
 
 import pinecone
@@ -188,6 +189,17 @@ def test_extra_link_shapes_are_not_matched_when_on(monkeypatch, link):
 def test_other_questions_route_the_same(monkeypatch, value, question, intent):
     set_ingest(monkeypatch, value)
     assert _classify(question) == intent
+
+
+def test_long_input_is_classified_quickly(monkeypatch):
+    set_ingest(monkeypatch, None)
+    unit = "youtube.com/watch?"
+    message = unit * (200_000 // len(unit))
+
+    start = time.perf_counter()
+    assert _classify(message) == "rag"
+    # Takes milliseconds when matching is linear; the margin is for slow runners.
+    assert time.perf_counter() - start < 2
 
 
 # ── The library works whatever state `live` is in ──────────────────────────────
